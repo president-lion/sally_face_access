@@ -11,7 +11,7 @@ namespace SallyFaceAccess;
 /// </summary>
 internal static class SaveGuard
 {
-    public static bool Blocking => Settings.Tour || Settings.SelfTest;
+    public static bool Blocking => Settings.Tour || Settings.SelfTest || Toolbox.TestSession;
 
     private static bool Block(string what)
     {

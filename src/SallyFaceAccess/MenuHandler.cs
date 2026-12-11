@@ -303,6 +303,7 @@ internal static class MenuHandler
     /// </summary>
     internal static string Label(Menu m, MenuElement el, int slot, int lang)
     {
+        if (Toolbox.LabelFor(m.title, el.title) is { } tool) return tool;
         if (Labels.TryGet(m.title, el.title, out var template))
             return Labels.Expand(template, title => ElementText(m, title, lang));
         var label = TextClean.Clean(el.GetLabel(slot, lang));

@@ -43,6 +43,9 @@ public sealed class Mod : MelonMod
             Speech.Say(Strings.Loaded);
         }
 
+        try { Toolbox.Tick(); }
+        catch (Exception ex) { Log.Once("Toolbox", ex); }
+
         try { Hotkeys.Tick(); }
         catch (Exception ex) { Log.Once("Hotkeys", ex); }
 
@@ -141,6 +144,7 @@ public sealed class Mod : MelonMod
         Run("FinalFights", () => FinalFights.OnSceneLoaded(sceneName));
         Run("Clumpy", () => Clumpy.OnSceneLoaded(sceneName));
         Run("StoryPuzzles", () => StoryPuzzles.OnSceneLoaded(sceneName));
+        Run("Toolbox", Toolbox.OnSceneLoaded);
         Run("SelfTest", () => SelfTest.OnSceneLoaded(sceneName));
     }
 

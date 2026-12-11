@@ -12,6 +12,7 @@ internal static class Settings
     private static MelonPreferences_Entry<float> _stepSize;
     private static MelonPreferences_Entry<bool> _captureCutscenes;
     private static MelonPreferences_Entry<bool> _tour;
+    private static MelonPreferences_Entry<bool> _testerToolbox;
     private static MelonPreferences_Entry<string> _hints;
     private static MelonPreferences_Entry<string> _tourOnly;
     private static MelonPreferences_Entry<bool> _selfTest;
@@ -23,6 +24,7 @@ internal static class Settings
     public static bool RunInBackground => _runInBackground?.Value ?? false;
     public static bool SpeakerNames => _speakerNames?.Value ?? true;
     public static bool Tour => _tour?.Value ?? false;
+    public static bool TesterToolbox => _testerToolbox?.Value ?? false;
     public static string Hints => (_hints?.Value ?? "subtle").Trim().ToLowerInvariant();
     public static string TourOnly => _tourOnly?.Value ?? "";
     public static bool SelfTest => _selfTest?.Value ?? false;
@@ -54,6 +56,8 @@ internal static class Settings
             "Comma-separated scene names; empty tours everything");
         _selfTest = cat.CreateEntry("SelfTest", false, "Positional audio self-test",
             "Development tool: loads the Super Gear Boy game, places the player at known spots and logs the audio cues");
+        _testerToolbox = cat.CreateEntry("TesterToolbox", false, "Tester's toolbox",
+            "Development tool: a title menu entry that loads any scene or a prepared test spot; saving and achievements are off after using it");
         _debugLog = cat.CreateEntry("DebugLog", false, "Verbose logging");
         _runInBackground = cat.CreateEntry("RunInBackground", false, "Keep running without focus",
             "Development aid: the game normally pauses when its window loses focus");

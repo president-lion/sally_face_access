@@ -99,7 +99,7 @@ internal static class TourMode
     /// Second line of defence after SaveGuard: a copy of the player's saves, taken before the
     /// tour touches anything, in UserData\SallyFaceAccess\save_backups\(time).
     /// </summary>
-    private static void BackUpSaves()
+    internal static void BackUpSaves()
     {
         var from = Application.persistentDataPath;
         var to = System.IO.Path.Combine(Log.Dir, "save_backups", DateTime.Now.ToString("yyyyMMdd_HHmmss"));
