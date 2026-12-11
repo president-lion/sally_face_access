@@ -50,7 +50,7 @@ internal static class MenuHandler
     // overlays that open alongside the inventory (the goal has its own announcement and F5),
     // and the Super Gear Boy's button prompt (the Detector says what it does).
     private static readonly HashSet<string> NoIntro = new()
-        { "Start Screen 2", "Episode Select 2", "Goal", "Invenotry Icon", "Super Gear Boy", "R" };
+        { "Start Screen 2", "Episode Select 2", "Goal", "Invenotry Icon", "Super Gear Boy", "R", "Fdigits", "Clumpy Hearts", "AchTray" };
 
     /// <summary>
     /// Backspace closes the pyramid puzzle: it has no close button (a mouse click outside it does
@@ -81,10 +81,13 @@ internal static class MenuHandler
             "Inventory" => InventoryHandler.Summary(lang),
             // The newspaper the journalist shows Sal: its article label is hidden at first.
             "Newspaper" => ElementText(m, "Text", lang) ?? "",
-            _ when state != null => Page(m.title) is { } shown ? $"{shown} {state}" : state,
+            _ when state != null => Page(m.title) is { } shown ? $"{shown} {state}"
+                : KeypadVar(m.title) != null ? TextClean.JoinSentences(new[] { IntroText(m, lang), state }) : state,
             // Picture-only menus (a photo close-up) are described by their title.
             _ when Page(m.title) is { } page => page,
             _ when NoIntro.Contains(m.title) => "",
+            // The language list: say which one is in use, which the screen shows by a highlight.
+            "Language" => TextClean.JoinSentences(new[] { IntroText(m, lang), CurrentLanguage(lang) }),
             _ => IntroText(m, lang),
         };
         if (intro.Length == 0) return;
@@ -142,8 +145,9 @@ internal static class MenuHandler
             if (text.Length > 0 && !parts.Contains(text)) parts.Add(text);
         }
         if (parts.Count == 0) return;
-        Log.Debug("Menu", $"new text in {m.title}: '{string.Join(". ", parts)}'");
-        Speech.Say(string.Join(". ", parts));
+        var said = TextClean.JoinSentences(parts);
+        Log.Debug("Menu", $"new text in {m.title}: '{said}'");
+        Speech.Say(said);
         // The game moves the selection onto a close button at the same moment; let that wait its turn.
         _queueSelectionUntil = UnityEngine.Time.unscaledTime + 1f;
     }
@@ -158,20 +162,35 @@ internal static class MenuHandler
         Speech.Say(state);
     }
 
+    /// <summary>The variable a number keypad builds its entry in (each press: entry * 10 + digit).</summary>
+    private static int? KeypadVar(string title) => title switch
+    {
+        "Toon Code" or "Pass Code" or "Pass Code 2" or "Shed Code" or "Dad's Computer" => 17,
+        "Clay Safe" => 42,
+        _ => null,
+    };
+
     private static string State(Menu m, int lang)
     {
         // The hex keypad keeps what was entered only in a variable, as digits.
         if (m.title == "HexPad") return MenuStates.HexPadEntry(GlobalVariables.GetVariable(17)?.IntegerValue ?? 0);
         if (m.title == "Pyramids") return PyramidState();
+        if (m.title == "puzzleBox")
+        {
+            int V(int id) => GlobalVariables.GetVariable(id)?.IntegerValue ?? 0;
+            return MenuStates.PuzzleBox(V(41), V(42), V(43));
+        }
+        if (m.title == "Temple Map")
+            return MenuStates.TempleMap(new[] { 33, 34, 35, 36 }.Select(v => (GlobalVariables.GetVariable(v)?.IntegerValue ?? 0) == 1).ToArray());
         if (m.title == "Clay Console")
         {
             int V(int id) => GlobalVariables.GetVariable(id)?.IntegerValue ?? 0;
             var lit = (V(39) == 1 ? 1 : 0) + (V(40) == 1 ? 1 : 0) + (V(111) == 1 ? 1 : 0);
             return PuzzleText.Console(new[] { V(33), V(34), V(35) }, new[] { V(36), V(37), V(38) }, lit);
         }
-        // Todd's door keypad in the cartoon house: the digits typed so far, also kept in variable 17.
-        if (m.title == "Toon Code") return MenuStates.DigitsEntry(GlobalVariables.GetVariable(17)?.IntegerValue ?? 0);
-        if (m.title is not ("Stereo" or "Stereo 2" or "Stereo OS" or "Game Book" or "Packerton's Clock" or "Dark Place Lock" or "Cell Phone" or "bird cage" or "HexCU" or "3D Code1" or "3D Code2")) return null;
+        // Number keypads: the digits typed so far, kept only in a variable (17; the clay safe 42).
+        if (KeypadVar(m.title) is int pad) return MenuStates.DigitsEntry(GlobalVariables.GetVariable(pad)?.IntegerValue ?? 0);
+        if (m.title is not ("Stereo" or "Stereo 2" or "Stereo OS" or "Game Book" or "Packerton's Clock" or "Dark Place Lock" or "Cell Phone" or "bird cage" or "HexCU" or "3D Code1" or "3D Code2" or "packertonsDesk" or "packertonsFreezer")) return null;
         var visible = new Dictionary<string, string>();
         var els = m.visibleElements;
         for (var i = 0; els != null && i < els.Count; i++)
@@ -214,6 +233,7 @@ internal static class MenuHandler
     /// </summary>
     private static string IntroText(Menu m, int lang)
     {
+        if (m.title.StartsWith("Achievements ")) return AchievementsPage(m, lang);
         var parts = new List<string>();
         var els = m.visibleElements;
         for (var i = 0; els != null && i < els.Count; i++)
@@ -223,7 +243,41 @@ internal static class MenuHandler
             var text = LabelText(label, lang);
             if (text.Length > 0 && !parts.Contains(text)) parts.Add(text);
         }
-        return string.Join(". ", parts);
+        return TextClean.JoinSentences(parts);
+    }
+
+    /// <summary>
+    /// An achievements page: each row shows either its title and description, or a "_Null" label
+    /// ("? ? ?", or on the first row the episode to finish) when locked. Unlocked rows are read
+    /// in order, then how many are locked.
+    /// </summary>
+    private static string AchievementsPage(Menu m, int lang)
+    {
+        var parts = new List<string>();
+        var locked = 0;
+        var els = m.visibleElements;
+        for (var i = 0; els != null && i < els.Count; i++)
+        {
+            var label = els[i]?.TryCast<MenuLabel>();
+            if (label == null) continue;
+            var text = LabelText(label, lang);
+            if (label.title.TrimEnd().EndsWith("_Null"))
+            {
+                locked++;
+                // The first row's hint names the episode to finish; the others are only "? ? ?".
+                if (text.Any(char.IsLetterOrDigit)) parts.Add(string.Format(Strings.LockedHint, text));
+                continue;
+            }
+            if (text.Length > 0) parts.Add(text);
+        }
+        if (locked > 0) parts.Add(string.Format(Strings.LockedCount, locked));
+        return TextClean.JoinSentences(parts);
+    }
+
+    private static string CurrentLanguage(int lang)
+    {
+        var names = KickStarter.speechManager?.languages;
+        return names != null && lang >= 0 && lang < names.Count ? string.Format(Strings.CurrentChoice, names[lang]) : null;
     }
 
     private static void CheckSelection(Menu m, int lang)

@@ -93,5 +93,16 @@ internal static partial class WorldTables
         Hotspots["03_doodles/keeperHS"] = "the keeper";
         Hotspots["03_doodles/monsterHS"] = "scribbled monster";
         Hotspots["03_doodles/fortune"] = "paper fortune teller";
+        Hotspots["03_Fbr1/@33"] = "blank canvas";
+        // The White Room: each sign has an up lever (left) and a down lever.
+        Hotspots["03_intro/@-40"] = "lever, sign 1 up";
+        Hotspots["03_intro/@-34"] = "lever, sign 1 down";
+        Hotspots["03_intro/@-80"] = "lever, sign 2 up";
+        Hotspots["03_intro/@-74"] = "lever, sign 2 down";
+        Hotspots["03_intro/@-128"] = "lever, sign 3 up";
+        Hotspots["03_intro/@-123"] = "lever, sign 3 down";
+        Hotspots["03_intro/@-178"] = "lever, sign 4 up";
+        Hotspots["03_intro/@-173"] = "lever, sign 4 down";
+        Hotspots["03_intro/openDoor"] = "door";
     }
 }

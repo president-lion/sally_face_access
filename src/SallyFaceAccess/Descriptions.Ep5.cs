@@ -35,6 +35,12 @@ internal static partial class Descriptions
         Visuals["anim:ash_powerUp"] = "Light crackles down Ash's scarred arm.";
         // Sal's power in Ash: R strikes with it (R-ON runs ashAttack for this player).
         MenuPages["R Icon"] = "Press R to use Sal's power.";
+        MenuPages["Temple Map"] = "A floor plan of the temple drawn on crumpled paper: an outer corridor running round an inner " +
+            "block, an arrow at the bottom middle for the entrance, and in the centre a skull and crossbones, \"DO NOT ENTER!\", " +
+            "with four barred cells along its bottom. Four circles are scribbled on the halls.";
+        // The keyboard pictures on the Controls screens, each above its action's word.
+        MenuPages["Controls"] = "Controls. Move: W A S D. Interact: F or Space. Inventory: Q. Pause: Escape.";
+        MenuPages["Controls - Start"] = "Controls. Move: W A S D. Interact: F or Space. Inventory: Q. Pause: Escape.";
         Visuals["anim:ashAttack"] = "Ash throws out her scarred arm and Sal's power bursts from her hand.";
         Shots["05_cemetery/blankCam"] = "Darkness.";
 

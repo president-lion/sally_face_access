@@ -7,9 +7,8 @@ namespace SallyFaceAccess;
 /// (and F12, to its demo reset). Room-scan keys live in WorldHandler.
 ///   F3   repeat the last line
 ///   Ctrl stop speech
-///   F10  write screen.txt (what is on screen now)
-///   F11  write the text dump
-///   F9   toggle speaking of unhandled text (development aid)
+///   F10  write screen.txt (what is on screen now)          } with DebugLog on only
+///   F11  write the text dump                                }
 /// </summary>
 internal static class Hotkeys
 {
@@ -18,6 +17,9 @@ internal static class Hotkeys
         if (Input.GetKeyDown(KeyCode.F3)) Speech.Repeat();
 
         if (Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.RightControl)) Speech.Stop();
+
+        // The dump keys are development aids, live only with DebugLog on.
+        if (!Settings.DebugLog) return;
 
         if (Input.GetKeyDown(KeyCode.F10))
         {
@@ -30,12 +32,6 @@ internal static class Hotkeys
             TextDump.WriteAll();
             AssetDump.Write();
             Speech.Say(Strings.DumpWritten);
-        }
-
-        if (Input.GetKeyDown(KeyCode.F9))
-        {
-            Settings.SpeakUnhandled = !Settings.SpeakUnhandled;
-            Speech.Say(Settings.SpeakUnhandled ? Strings.DebugSpeechOn : Strings.DebugSpeechOff);
         }
     }
 }

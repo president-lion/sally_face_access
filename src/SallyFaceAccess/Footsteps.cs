@@ -69,8 +69,11 @@ internal static class Footsteps
         }
         Listen();
         var pos = player.transform.position;
-        var moved = (pos - _lastPos).magnitude / Math.Max(Time.deltaTime, 0.001f);
+        var step = (pos - _lastPos).magnitude;
+        var moved = step / Math.Max(Time.deltaTime, 0.001f);
         _lastPos = pos;
+        // A jump of more than a unit in one frame is a scene arrival or a teleport, not a step.
+        if (step > Math.Max(1f, 20f * Time.deltaTime)) return;
         // Walking means the player is moving on their own in normal play, not being moved by a cutscene.
         var moving = moved > 0.05f && KickStarter.stateHandler?.gameState == GameState.Normal && Time.timeScale > 0f;
         var now = Time.unscaledTime;

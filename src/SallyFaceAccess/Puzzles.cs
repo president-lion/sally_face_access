@@ -126,7 +126,7 @@ internal static class Puzzles
             _consoleOffered = true;
             Speech.Say(Strings.SkipConsole, interrupt: false);
         }
-        if (!Input.GetKeyDown(KeyCode.Delete) || !ConsoleNeeded) return;
+        if (!Input.GetKeyDown(KeyCode.Delete) || !ConsoleNeeded || !GameStateInfo.Normal) return;
         ActionList solved = null;
         foreach (var l in UnityEngine.Object.FindObjectsOfType<ActionList>())
             if (l != null && l.gameObject.name == "Console_Solved") { solved = l; break; }

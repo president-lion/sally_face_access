@@ -78,6 +78,11 @@ internal static partial class WorldTables
         Hotspots["05_house1_Shed/notes"] = "Todd's notes";
         Hotspots["05_cave/talaHS"] = "Tala";
         Hotspots["05_void_House/JimHS"] = "Jim";
+        Hotspots["05_house1/@-17"] = "coffee pot";
+        Hotspots["05_house1/@1"] = "guitar";
+        Hotspots["05_house1/@-3"] = "door, leave Sal's room";
+        Hotspots["05_house1/@-22"] = "door, leave Larry's room";
+        Hotspots["05_house1/@3"] = "Larry's room";
         Hotspots["05_temple1/jarHS_w"] = "place for the C-4";
     }
 }

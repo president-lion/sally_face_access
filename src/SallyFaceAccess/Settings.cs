@@ -7,7 +7,6 @@ internal static class Settings
 {
     private static MelonPreferences_Entry<string> _backend;
     private static MelonPreferences_Entry<bool> _debugLog;
-    private static MelonPreferences_Entry<bool> _speakUnhandled;
     private static MelonPreferences_Entry<bool> _runInBackground;
     private static MelonPreferences_Entry<bool> _speakerNames;
     private static MelonPreferences_Entry<float> _stepSize;
@@ -31,12 +30,6 @@ internal static class Settings
     public static bool InstantSkip => _instantSkip?.Value ?? true;
     public static float RainVolume => Math.Clamp(_rainVolume?.Value ?? 0.35f, 0f, 1f);
     public static float StepSize => Math.Max(0.01f, _stepSize?.Value ?? 1f);
-
-    public static bool SpeakUnhandled
-    {
-        get => _speakUnhandled?.Value ?? false;
-        set { if (_speakUnhandled != null) _speakUnhandled.Value = value; }
-    }
 
     public static void Init()
     {
@@ -62,8 +55,6 @@ internal static class Settings
         _selfTest = cat.CreateEntry("SelfTest", false, "Positional audio self-test",
             "Development tool: loads the Super Gear Boy game, places the player at known spots and logs the audio cues");
         _debugLog = cat.CreateEntry("DebugLog", false, "Verbose logging");
-        _speakUnhandled = cat.CreateEntry("SpeakUnhandled", false, "Speak unhandled text",
-            "Development aid: also speak on-screen text that no handler covers");
         _runInBackground = cat.CreateEntry("RunInBackground", false, "Keep running without focus",
             "Development aid: the game normally pauses when its window loses focus");
     }

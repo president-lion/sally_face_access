@@ -31,6 +31,15 @@ internal static class Labels
         ["Episodes DLC/Button"] = Strings.Back,
 
         ["Language/Back"] = Strings.Back,
+        ["VHS/1 null"] = "missing tape",
+        ["VHS/2 null"] = "missing tape",
+        ["VHS/3 null"] = "missing tape",
+        ["VHS/4 null"] = "missing tape",
+        ["VHS/5 null"] = "missing tape",
+        ["VHS/6 null"] = "missing tape",
+        ["VHS/7 null"] = "missing tape",
+        ["VHS/8 null"] = "missing tape",
+        ["VHS/9 null"] = "missing tape",
         ["Controller Option/Back"] = Strings.Back,
         ["Controls/Button"] = Strings.Back,
         ["Controls2/Button"] = Strings.Back,
@@ -136,6 +145,15 @@ internal static class Labels
 
         ["Item Close Up/Close Button"] = Strings.Close,
     };
+
+    static Labels()
+    {
+        // Packerton's dials: "3-2" is dial 3 (showing II); pressing turns it on.
+        foreach (var menu in new[] { "packertonsDesk", "packertonsFreezer" })
+            for (var d = 1; d <= 4; d++)
+                for (var k = 1; k <= 6; k++)
+                    Table[$"{menu}/{d}-{k}"] = $"dial {d}";
+    }
 
     public static bool TryGet(string menuTitle, string elementTitle, out string template)
     {

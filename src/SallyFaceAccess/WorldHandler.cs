@@ -47,6 +47,7 @@ internal static class WorldHandler
     public static void OnSceneLoaded(string scene)
     {
         _scene = scene;
+        _opensMenu.Clear();
         _hotspots.Clear();
         _scan.Clear();
         _names.Clear();
@@ -82,7 +83,7 @@ internal static class WorldHandler
         if (Input.GetKeyDown(KeyCode.PageUp)) Scan(-1);
         if (Input.GetKeyDown(KeyCode.Home)) Scan(0);
         if (Input.GetKeyDown(KeyCode.End) && Is3D) UseScanned();
-        if (Input.GetKeyDown(KeyCode.F4)) Speech.Say(string.Format(Strings.RoomSummary, RoomName(), _scan.Count));
+        if (Input.GetKeyDown(KeyCode.F4)) Speech.Say(_scan.Count == 1 ? string.Format(Strings.RoomSummaryOne, RoomName()) : string.Format(Strings.RoomSummary, RoomName(), _scan.Count));
         if (Input.GetKeyDown(KeyCode.F6))
             Speech.Say(Descriptions.Area(_scene, CameraName()) ?? Strings.NoDescription);
     }

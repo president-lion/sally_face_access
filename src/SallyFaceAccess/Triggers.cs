@@ -114,6 +114,8 @@ internal static class Triggers
         }
         if (System.Text.RegularExpressions.Regex.IsMatch(obj, @"^(stone|ds)IN\b")) return _names[t.Pointer] = Strings.DeadstoneSpot;
         if (System.Text.RegularExpressions.Regex.IsMatch(obj, @"^ponyIN\b")) return _names[t.Pointer] = Strings.PonySpot;
+        // Boxes that ride on enemies (bites, hits) are covered by the enemy hums, not scan entries.
+        if (TriggerLogic.IsEnemyBox(obj)) return _names[t.Pointer] = null;
 
         try
         {

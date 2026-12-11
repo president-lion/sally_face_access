@@ -19,6 +19,8 @@ internal static class ActionHooks
     private static void Seen(Il2CppAC.Action action, string key)
     {
         if (string.IsNullOrEmpty(key)) return;
+        // Later Run() calls of a waiting action come with isRunning set: only the first speaks.
+        if (action.isRunning) return;
         var now = UnityEngine.Time.unscaledTime;
         // A barrier rune is a timed prompt to play its note, so it is spoken at once, and again
         // whenever the sequence restarts after a miss.

@@ -11,6 +11,9 @@ internal static class LocSync
 {
     private static int _index = -1;
 
+    /// <summary>The game's language has been read at least once.</summary>
+    public static bool Ready => _index >= 0;
+
     public static void Tick()
     {
         var sm = KickStarter.speechManager;

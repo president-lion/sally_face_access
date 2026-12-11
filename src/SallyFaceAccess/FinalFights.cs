@@ -105,6 +105,7 @@ internal static class FinalFights
     public static void Tick()
     {
         if (_fight == null || KickStarter.player == null) return;
+        if (GameStateInfo.SilenceIfPaused()) return;
         if (Time.unscaledTime >= _nextGather)
         {
             _nextGather = Time.unscaledTime + 1f;

@@ -7,8 +7,6 @@ namespace SallyFaceAccess;
 internal static class Strings
 {
     public static string Loaded => Loc.T("Sally Face Access loaded");
-    public static string DebugSpeechOn => Loc.T("Unhandled text speech on");
-    public static string DebugSpeechOff => Loc.T("Unhandled text speech off");
     public static string DumpWritten => Loc.T("Text dump written");
     public static string UiDumpWritten => Loc.T("Screen dump written");
     public static string Percent => Loc.T("{0} percent");
@@ -46,6 +44,21 @@ internal static class Strings
     public static string Steps => Loc.T("{0} steps");
     public static string NothingHere => Loc.T("nothing to interact with here");
     public static string RoomSummary => Loc.T("{0}, {1} things");
+    public static string LockedHint => Loc.T("locked: {0}");
+    public static string LockedCount => Loc.T("{0} locked");
+    public static string MapMarks => Loc.T("red X marks on: {0}");
+    public static string MapNoMarks => Loc.T("no red X marks yet");
+    public static string Hearts => Loc.T("{0} hearts left");
+    public static string Score => Loc.T("score {0}");
+    public static string DoorLetter => Loc.T("door {0}");
+    public static string Dials => Loc.T("dials: {0}");
+    public static string BoxFaces => Loc.T("top: {0}, side: {1}, bottom: {2}");
+    public static string SignAt => Loc.T("sign {0}: {1}");
+    public static string PanelEntry => Loc.T("panel {0}, {1}");
+    public static string NotesLeft => Loc.T("{0} notes left");
+    public static string SecondsLeft => Loc.T("{0} seconds left");
+    public static string CurrentChoice => Loc.T("current: {0}");
+    public static string RoomSummaryOne => Loc.T("{0}, 1 thing");
     public static string FloorHallway => Loc.T("floor {0} hallway");
     public static string Basement => Loc.T("basement");
     public static string BasementRoom => Loc.T("basement room {0}");

@@ -96,5 +96,17 @@ internal static partial class WorldTables
         Hotspots["04_outBack_Dark/note"] = "note";
         Hotspots["04_outside4/addisonApts"] = "Addison Apartments";
         Hotspots["04_outsideDark4/addisonApts"] = "Addison Apartments";
+        // Hotspots the game left without a label (their scripts' names were read before).
+        Hotspots["04_house/@-17"] = "coffee pot";
+        Hotspots["04_house/@1"] = "guitar";
+        Hotspots["04_house/@-3"] = "door, leave Sal's room";
+        Hotspots["04_house/@-22"] = "door, leave Larry's room";
+        Hotspots["04_house/@3"] = "Larry's room";
+        Hotspots["04_503/@16"] = "hole in the wall";
+        Hotspots["04_503/@17"] = "hole in the wall";
+        Hotspots["04_os_303/@15"] = "dark pony";
+        Hotspots["04_os_F1/@14"] = "lighter";
+        Hotspots["04_2_204/@12"] = "VHS tape";
+        Hotspots["04_2_104/@19"] = "carrot";
     }
 }

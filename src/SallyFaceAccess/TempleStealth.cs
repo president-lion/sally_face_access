@@ -30,6 +30,9 @@ internal static class TempleStealth
     private static float _nextGather, _nextDoors;
     private static float _timerStart = -1f;
     private static int _lastCount;
+    private static int _lastKills = -1;
+    private static bool _shadowPhase;   // 05_temple2_center: past the arm's three hits
+    private static int _killTarget;
 
     public static bool Active => _active;
 
@@ -48,6 +51,9 @@ internal static class TempleStealth
         _nextGather = 0;
         _nextDoors = 0;
         _timerStart = -1f;
+        _lastKills = -1;
+        _shadowPhase = false;
+        _killTarget = 0;
         _offered = false;
         _autoStep = -1;
         _killTimer = null;
@@ -63,6 +69,7 @@ internal static class TempleStealth
     public static void Tick()
     {
         if (!_active || KickStarter.player == null) return;
+        if (GameStateInfo.SilenceIfPaused()) return;
         OfferSkip();
         if (IsTemple1 && Input.GetKeyDown(KeyCode.Delete)) Skip();
         Autoplay();
@@ -79,7 +86,36 @@ internal static class TempleStealth
         if (Time.unscaledTime >= _nextDoors) { _nextDoors = Time.unscaledTime + 0.25f; Doors(p); }
         Hum(p);
         Timer();
+        Kills();
     }
+
+    /// <summary>
+    /// The centre fights count in variable 33. 05_temple2_center: three hits on the arm, then
+    /// (33 reset to 0) seven shadow kills. 05_templeOS_center, second visit (variable 15 = 15):
+    /// six shadow kills; the first visit's single shadow is not counted.
+    /// </summary>
+    private static void Kills()
+    {
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        var kills = GlobalVariables.GetVariable(33)?.IntegerValue ?? 0;
+        if (scene == "05_temple2_center")
+        {
+            // The arm phase counts to 3, then the count restarts at 0 for the shadows.
+            if (!_shadowPhase && _lastKills >= 3 && kills < _lastKills) _shadowPhase = true;
+            _killTarget = _shadowPhase ? 7 : 0;
+        }
+        // The second visit (variable 15 = 15) is fixed once seen: the last kill sets 15 to 16.
+        else if (scene == "05_templeOS_center")
+        {
+            if ((GlobalVariables.GetVariable(15)?.IntegerValue ?? 0) == 15) _killTarget = 6;
+            if (_killTarget == 0) return;
+        }
+        else return;
+        if (_lastKills >= 0 && kills > _lastKills)
+            Speech.Say(_killTarget > 0 ? string.Format(Strings.ArenaKills, Math.Min(kills, _killTarget), _killTarget) : string.Format(Strings.ArmHit, kills), interrupt: true);
+        _lastKills = kills;
+    }
+
 
     private static bool IsTemple1 => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "05_temple1";
 
@@ -251,7 +287,7 @@ internal static class TempleStealth
         }
         if (running && _timerStart < 0)
         {
-            _timerStart = Time.unscaledTime;
+            _timerStart = Time.time;
             _lastCount = (int)TimerLength;
             Speech.Say(string.Format(Strings.GetOut, (int)TimerLength), interrupt: true);
         }
@@ -261,7 +297,7 @@ internal static class TempleStealth
         }
         else if (running)
         {
-            var left = (int)Math.Ceiling(TimerLength - (Time.unscaledTime - _timerStart));
+            var left = (int)Math.Ceiling(TimerLength - (Time.time - _timerStart));
             if (left < _lastCount && left > 0 && left % 3 == 0)
             {
                 _lastCount = left;

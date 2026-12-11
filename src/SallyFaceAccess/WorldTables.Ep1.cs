@@ -44,6 +44,7 @@ internal static partial class WorldTables
             Hotspots["gearBoyGame/toLR"] = "door to living room";
             Hotspots["gearBoyGame/bathDoor"] = "door to bathroom";
             Hotspots["gearBoyGame/bedDoor"] = "door to bedroom";
+            Hotspots["lvl04/@34"] = "morgue drawer";
             Areas["gearBoyGame"] = "House of the Wretched";
             Rooms["gearBoyGame/graveCam"] = "the graveyard";
             Rooms["gearBoyGame/graveCam (1)"] = "the graveyard, hidden corner";

@@ -39,6 +39,24 @@ public class LocTests
     }
 
     [Fact]
+    public void TranslationWithWrongPlaceholdersFallsBackToEnglish()
+    {
+        Loc.Use("de", new Dictionary<string, string>
+        {
+            [Loc.Hash("{0} of {1}")] = "{0} von {2}",
+            [Loc.Hash("!Run")] = "Lauf",
+            [Loc.Hash("{1} and {0}")] = "{0} und {1}",
+        });
+        try
+        {
+            Assert.Equal("{0} of {1}", Loc.T("{0} of {1}"));
+            Assert.Equal("!Run", Loc.T("!Run"));
+            Assert.Equal("{0} und {1}", Loc.T("{1} and {0}"));
+        }
+        finally { Loc.Use("en", null); }
+    }
+
+    [Fact]
     public void HashIsTenHexDigits() => Assert.Matches("^[0-9a-f]{10}$", Loc.Hash("door to {0}"));
 
     [Fact]

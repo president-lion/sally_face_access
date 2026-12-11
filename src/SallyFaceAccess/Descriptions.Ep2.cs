@@ -5,6 +5,10 @@ internal static partial class Descriptions
 {
     static partial void Episode2()
     {
+        MenuPages["puzzleBox"] = "The puzzle box, close up. Each of its three faces, top, side and bottom, has a plate of six " +
+            "symbols round a hexagon: a window grid, a pipe, an arch, bars, a bench and a hexagon web. A cover with one " +
+            "triangular window turns over each plate, showing one symbol at a time; Turn Right and Turn Left move it, " +
+            "Flip shows the next face, and Open tries the lid.";
         Areas["02_sgb"] = "The Super Gear Boy, Todd's upgraded handheld, fills the view, a red Super label on the case. On its " +
                           "green screen: In Seeking Providence, two glowing eyes in a tangle of roots. The game is played on the " +
                           "screen, chapter by chapter.";

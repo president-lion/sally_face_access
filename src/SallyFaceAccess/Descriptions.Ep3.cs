@@ -5,6 +5,12 @@ internal static partial class Descriptions
 {
     static partial void Episode3()
     {
+        MenuPages["packertonsDesk"] = "The drawer of Mrs. Packerton's desk, locked by a metal plate with four brass dials. Each dial " +
+            "shows a Roman numeral from I to VI; pressing a dial turns it to the next, and after VI back to I.";
+        MenuPages["packertonsFreezer"] = "A blood-smeared white freezer, its hasp locked by a plate with four brass dials, each " +
+            "showing a Roman numeral from I to VI; pressing a dial turns it to the next. On the left of the lid, four rows of " +
+            "bloody fingertip marks, small drops and large ones: the first row 1 small and 4 large, the second 4 small and 1 " +
+            "large, the third 1 small and 4 large, the fourth 3 small and 2 large.";
         Areas["03_clumpy"] = "Clumpy, a game on Larry's TV: a pudgy winged creature with a grin, carrying a spear, flies through " +
                              "a green cavern over a river of slime, dodging flying bugs.";
 
@@ -56,7 +62,7 @@ internal static partial class Descriptions
                                          "stalls at the far end.";
         Areas["03_schoolPackerton"] = "Mrs. Packerton's classroom: rows of blue desks, the teacher's desk at the front, a chalkboard " +
             "with an algebra problem worked through, 4 brackets x plus 2, plus 5x, equals 6 brackets x plus 4, ending x equals " +
-            "16 over 3, and a note: Final exam, 5/23, 12:45 pm. A banner of the digits of pi above the board, and a multiplication chart.";
+            "16 over 3, and a note: Final exam, 5/23, 12:45 pm. A banner of the digits of pi above the board, 3.14159 and on, with the first four, 3.141, boxed, and a multiplication chart.";
         Areas["03_schoolScienceLab"] = "The science lab: lab benches with sinks and microscopes, a periodic table, a portrait of " +
                                        "Einstein, and a poster of the evolution of man. Todd works at a bench.";
         Areas["03_schoolCourtyard"] = "The school courtyard: grass, benches along the red brick walls, small trees, a big tree near " +
@@ -89,6 +95,8 @@ internal static partial class Descriptions
         Shots["03_201/hidieCam1"] = "Larry and Sal crouch hidden in a dark corner.";
         Shots["03_201/hidieCam2"] = "Larry throws an arm out across Sal, shielding him, as Sal hugs his knees.";
         Shots["03_201/trashCam"] = "A dark, stained chute, dropping away into blackness.";
+        Visuals["03_intro/show:introSymbols"] = "For a moment, hanging upside down from the ceiling like a reflection, the four " +
+            "signs on their posts: from left to right, one near the top, one at the bottom, one near the top, one in the middle.";
         Visuals["03_201/anim:ashLookingAnim"] = "Ash leans head first into the chute, only her legs and boots sticking out.";
         Visuals["03_201/anim:ashLookingGone"] = "Her legs vanish down the chute.";
         Cutscenes["03_201/gaotGHOST"] = "The lights flicker. In the room stands the ghost of a goat: a headless brown body " +

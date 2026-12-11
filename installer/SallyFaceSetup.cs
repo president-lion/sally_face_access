@@ -232,7 +232,7 @@ public class SetupForm : Form
     private void Start(bool install)
     {
         if (busy) return;
-        string game = pathBox.Text.Trim().Trim('"').TrimEnd('\\');
+        string game = GameFolder(pathBox.Text);
         if (!IsGame(game))
         {
             Tell(game.Length == 0 ? "Tell setup where the game is first: the folder that holds Sally Face.exe."
@@ -440,7 +440,26 @@ public class SetupForm : Form
                     mods.Add(Path.GetFileNameWithoutExtension(f));
         }
         catch { }
+        try
+        {
+            foreach (string f in Directory.GetFiles(Path.Combine(game, "Plugins"), "*.dll"))
+                mods.Add(Path.GetFileNameWithoutExtension(f) + " (plugin)");
+        }
+        catch { }
         return mods;
+    }
+
+    /// <summary>
+    /// The game folder as a full path without quotes or a trailing backslash, so that the
+    /// extracted entries (full paths) can be checked against it: "E:/games/sf/", "..\\sf" or
+    /// an 8.3 short name all become the same folder.
+    /// </summary>
+    private static string GameFolder(string typed)
+    {
+        string s = (typed ?? "").Trim().Trim('"').Trim();
+        if (s.Length == 0) return s;
+        try { s = Path.GetFullPath(s); } catch { }
+        return s.TrimEnd('\\', '/');
     }
 
     private static bool GameRunning()
@@ -517,7 +536,7 @@ public class SetupForm : Form
     {
         if (args.Length == 2 && (args[0] == "/install" || args[0] == "/uninstall"))
         {
-            string game = args[1].Trim().Trim('"').TrimEnd('\\');
+            string game = GameFolder(args[1]);
             string logFile = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "setup.log");
             using (quiet = new StreamWriter(logFile))
             {
@@ -525,15 +544,22 @@ public class SetupForm : Form
                 {
                     if (!IsGame(game)) throw new Exception("No " + GameExe + " in " + game);
                     SetupForm f = new SetupForm(true);
-                    if (args[0] == "/install") f.Install(game, false); else f.Uninstall(game, false);
+                    if (args[0] == "/install") f.Install(game, false);
+                    else
+                    {
+                        // Keep MelonLoader when other mods or plugins still need it.
+                        List<string> others = OtherMods(game);
+                        if (others.Count > 0) quiet.WriteLine("Keeping MelonLoader for: " + string.Join(", ", others.ToArray()));
+                        f.Uninstall(game, others.Count > 0);
+                    }
                     if (args[0] == "/install" && !HasDotNet6()) quiet.WriteLine("Note: .NET 6 runtime is missing.");
                 }
                 catch (Exception ex) { quiet.WriteLine("FAILED: " + ex.Message); Environment.Exit(1); }
             }
             return;
         }
-        if (args.Length > 0 && IsGame(args[0].Trim().Trim('"').TrimEnd('\\')))
-            startPath = args[0].Trim().Trim('"').TrimEnd('\\');
+        if (args.Length > 0 && IsGame(GameFolder(args[0])))
+            startPath = GameFolder(args[0]);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new SetupForm());

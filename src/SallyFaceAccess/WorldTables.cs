@@ -44,7 +44,8 @@ internal static partial class WorldTables
     /// own "scene/@x" with x rounded to a whole unit.
     /// </summary>
     public static string Hotspot(string scene, string objectName, float x) =>
-        Hotspots.TryGetValue($"{scene}/{objectName}", out var n) ? Loc.T(n)
+        scene == "lvl01" && DoorLetters.Shown(Loc.Current, objectName) is { } letters ? string.Format(Strings.DoorLetter, letters)
+        : Hotspots.TryGetValue($"{scene}/{objectName}", out var n) ? Loc.T(n)
         : Hotspots.TryGetValue($"{scene}/@{Math.Round(x):0}", out n) ? Loc.T(n)
         : WorldText.HallwayDoor(scene, objectName, x);
 

@@ -25,6 +25,8 @@ internal static class Log
             var p = Path.Combine(Dir, name);
             try { if (File.Exists(p)) File.Copy(p, p + ".old", true); File.WriteAllText(p, ""); } catch { }
         }
+        // visuals.log is a to-do list kept across sessions; start it over once it grows large.
+        try { var v = new FileInfo(Path.Combine(Dir, "visuals.log")); if (v.Exists && v.Length > 1_000_000) v.Delete(); } catch { }
     }
 
     public static void Info(string area, string msg) => _ml?.Msg($"[{area}] {msg}");

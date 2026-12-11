@@ -29,4 +29,24 @@ internal static class TextClean
         s = Newlines.Replace(s, " ");
         return s.Trim();
     }
+
+    /// <summary>
+    /// Joins texts into sentences: ". " between them, or just a space after one that already
+    /// ends a sentence ("Finished episode two." + "? ? ?" must not read "two..").
+    /// </summary>
+    public static string JoinSentences(IEnumerable<string> parts)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var p in parts)
+        {
+            if (string.IsNullOrWhiteSpace(p)) continue;
+            if (sb.Length > 0)
+            {
+                var last = sb[sb.Length - 1];
+                sb.Append(".!?:;\u2026\u3002\uFF01\uFF1F".IndexOf(last) >= 0 ? " " : ". ");
+            }
+            sb.Append(p.Trim());
+        }
+        return sb.ToString();
+    }
 }

@@ -53,9 +53,23 @@ internal static class Loc
     {
         if (string.IsNullOrEmpty(english) || _table.Count == 0) return english;
         if (_cache.TryGetValue(english, out var t)) return t;
-        t = _table.TryGetValue(Hash(english), out var found) && found.Length > 0 ? found : english;
+        t = _table.TryGetValue(Hash(english), out var found) && found.Length > 0 && Fits(english, found) ? found : english;
         _cache[english] = t;
         return t;
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{\d+[^}]*\}");
+
+    /// <summary>
+    /// A translation can stand in for its English: the same {n} placeholders (else string.Format
+    /// would throw or drop a value) and the same leading "!" urgency marker. Guards players' own files.
+    /// </summary>
+    public static bool Fits(string english, string translated)
+    {
+        if (english.StartsWith("!") != translated.StartsWith("!")) return false;
+        static List<string> Marks(string s) =>
+            Placeholder.Matches(s).Select(m => m.Value).OrderBy(v => v, StringComparer.Ordinal).ToList();
+        return Marks(english).SequenceEqual(Marks(translated));
     }
 
     /// <summary>A text's key: FNV-1a over its UTF-16 code units, 40 bits as 10 hex digits.</summary>

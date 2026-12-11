@@ -1,7 +1,7 @@
 using MelonLoader;
 using MelonLoader.Utils;
 
-[assembly: MelonInfo(typeof(SallyFaceAccess.Mod), "Sally Face Access", "1.1.0", "president-lion")]
+[assembly: MelonInfo(typeof(SallyFaceAccess.Mod), "Sally Face Access", "1.2.0", "president-lion")]
 [assembly: MelonGame("Steve Gabry", "Sally Face")]
 
 namespace SallyFaceAccess;
@@ -10,6 +10,7 @@ namespace SallyFaceAccess;
 public sealed class Mod : MelonMod
 {
     private bool _dumpedThisSession;
+    private bool _announced;
     private float _nextHeartbeat;
 
     public override void OnInitializeMelon()
@@ -18,7 +19,7 @@ public sealed class Mod : MelonMod
         Settings.Init();
         Speech.Preload(MelonEnvironment.UserLibsDirectory);
         Speech.Init(Settings.Backend);
-        Speech.Say(Strings.Loaded);
+        // "Loaded" waits for the game's language (see OnUpdate), at most a few seconds.
     }
 
     public override void OnLateInitializeMelon()
@@ -36,6 +37,11 @@ public sealed class Mod : MelonMod
 
         try { LocSync.Tick(); }
         catch (Exception ex) { Log.Once("LocSync", ex); }
+        if (!_announced && (LocSync.Ready || UnityEngine.Time.realtimeSinceStartup > 15f))
+        {
+            _announced = true;
+            Speech.Say(Strings.Loaded);
+        }
 
         try { Hotkeys.Tick(); }
         catch (Exception ex) { Log.Once("Hotkeys", ex); }
@@ -65,6 +71,10 @@ public sealed class Mod : MelonMod
         catch (Exception ex) { Log.Once("Arena", ex); }
         try { Endless.Tick(); }
         catch (Exception ex) { Log.Once("Endless", ex); }
+        try { StoryPuzzles.Tick(); }
+        catch (Exception ex) { Log.Once("StoryPuzzles", ex); }
+        try { Clumpy.Tick(); }
+        catch (Exception ex) { Log.Once("Clumpy", ex); }
         try { FinalFights.Tick(); }
         catch (Exception ex) { Log.Once("FinalFights", ex); }
         try { TempleStealth.Tick(); }
@@ -84,7 +94,7 @@ public sealed class Mod : MelonMod
 
         // Write the text dump once per session as soon as AC's managers exist, if there
         // is not one already. F11 rewrites it on demand.
-        if (!_dumpedThisSession && TextDump.Ready)
+        if (!_dumpedThisSession && Settings.DebugLog && TextDump.Ready)
         {
             _dumpedThisSession = true;
             try { if (!File.Exists(Path.Combine(TextDump.DumpDir, "lines.json"))) TextDump.WriteAll(); }
@@ -109,8 +119,29 @@ public sealed class Mod : MelonMod
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)
     {
         Log.Debug("Scene", $"loaded {buildIndex} {sceneName}");
-        try { InventoryHandler.OnSceneLoaded(); GoalHandler.OnSceneLoaded(); Detector.OnSceneLoaded(); CutsceneHandler.OnSceneLoaded(sceneName); TourMode.OnSceneLoaded(sceneName); ItemHints.OnSceneLoaded(sceneName); WorldHandler.OnSceneLoaded(sceneName); TopDownAudio.OnSceneLoaded(sceneName); Footsteps.OnSceneLoaded(); Puzzles.OnSceneLoaded(sceneName); TempleStealth.OnSceneLoaded(sceneName); Arena.OnSceneLoaded(sceneName); Endless.OnSceneLoaded(sceneName); FinalFights.OnSceneLoaded(sceneName); SelfTest.OnSceneLoaded(sceneName); }
-        catch (Exception ex) { Log.Once("SceneLoaded", ex); }
+        // Each reset on its own, so one failing does not skip the rest.
+        void Run(string name, System.Action reset)
+        {
+            try { reset(); }
+            catch (Exception ex) { Log.Once("SceneLoaded." + name, ex); }
+        }
+        Run("Inventory", InventoryHandler.OnSceneLoaded);
+        Run("Goal", GoalHandler.OnSceneLoaded);
+        Run("Detector", Detector.OnSceneLoaded);
+        Run("Cutscene", () => CutsceneHandler.OnSceneLoaded(sceneName));
+        Run("Tour", () => TourMode.OnSceneLoaded(sceneName));
+        Run("ItemHints", () => ItemHints.OnSceneLoaded(sceneName));
+        Run("World", () => WorldHandler.OnSceneLoaded(sceneName));
+        Run("TopDown", () => TopDownAudio.OnSceneLoaded(sceneName));
+        Run("Footsteps", Footsteps.OnSceneLoaded);
+        Run("Puzzles", () => Puzzles.OnSceneLoaded(sceneName));
+        Run("Temple", () => TempleStealth.OnSceneLoaded(sceneName));
+        Run("Arena", () => Arena.OnSceneLoaded(sceneName));
+        Run("Endless", () => Endless.OnSceneLoaded(sceneName));
+        Run("FinalFights", () => FinalFights.OnSceneLoaded(sceneName));
+        Run("Clumpy", () => Clumpy.OnSceneLoaded(sceneName));
+        Run("StoryPuzzles", () => StoryPuzzles.OnSceneLoaded(sceneName));
+        Run("SelfTest", () => SelfTest.OnSceneLoaded(sceneName));
     }
 
     // After the game's own Update, so volume changes made there are scaled the same frame.

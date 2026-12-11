@@ -40,7 +40,7 @@ The game's own keys work as usual. The mod adds these:
 | F6 | Describe the room |
 | Ctrl | Stop speech |
 | Any arrow key, during a cutscene | Repeat the current line of dialogue |
-| Delete | Skip a puzzle or autoplay a fight, where the mod says it can |
+| Delete | Skip a puzzle or autoplay a fight, where the mod says it can; in the fights and the Clumpy game, auto strike on or off |
 | Backspace | Close the pyramids screen |
 
 In the Super Gear Boy games:
@@ -67,7 +67,7 @@ Settings are in `UserData\MelonPreferences.cfg` in the game folder, under `[Sall
 
 The mod speaks in whatever language you pick in the game's own language menu. The game's text was already translated by its developers; the mod's own words (room and cutscene descriptions, object names, hints and messages) are translated into all 11 of the game's other languages: Russian, Brazilian Portuguese, German, Italian, French, Spanish, Simplified and Traditional Chinese, Japanese, Korean and Polish. Change the language in the game's menu and the mod follows at once. Your screen reader needs a voice that can speak that language.
 
-The translations were written by Claude, an AI, so some sentences may sound clumsy. To fix one for yourself, copy the line from `lang/<language>.json` in this repository into `UserData\SallyFaceAccess\lang\<language>.json` in the game folder (for example `ru.json`) and change the text; your file wins over the built-in one. `lang/en.json` shows the English for each line. Corrections are welcome as issues or pull requests.
+The translations were written by Claude, an AI, so some sentences may sound clumsy. To fix one for yourself, copy the line from `lang/<language>.json` in this repository into `UserData\SallyFaceAccess\lang\<language>.json` in the game folder (for example `ru.json`) and change the text; your file wins over the built-in one. Keep the `{0}`-style placeholders as they are: a line whose placeholders do not match the English is ignored and the English is spoken instead. `lang/en.json` shows the English for each line. Corrections are welcome as issues or pull requests.
 
 ## Credits
 

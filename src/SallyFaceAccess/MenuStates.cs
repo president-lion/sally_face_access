@@ -86,6 +86,29 @@ internal static class MenuStates
         return string.Join(". ", rows);
     }
 
+    // The puzzle box (Episode 2): six symbols round each face, one shown through the cover's
+    // window per value 1-6 (variables 41 top, 42 side, 43 bottom; the bottom face is mirrored).
+    private static readonly string[] BoxTop = { "window grid", "pipe", "arch", "rising bars", "bench", "hexagon web" };
+    private static readonly string[] BoxSide = { "window grid", "pipe", "upside-down arch", "falling bars", "bench", "hexagon web" };
+    private static readonly string[] BoxBottom = { "window grid", "hexagon web", "bench", "rising bars", "arch", "pipe" };
+
+    public static string PuzzleBox(int top, int side, int bottom)
+    {
+        static string Sym(string[] faces, int v) => v is >= 1 and <= 6 ? Loc.T(faces[v - 1]) : "?";
+        return string.Format(Strings.BoxFaces, Sym(BoxTop, top), Sym(BoxSide, side), Sym(BoxBottom, bottom));
+    }
+
+    // The temple map's circles (variables 33-36, set as each C-4 jar is placed).
+    private static readonly string[] MapSpots =
+        { "top left circle, the West Hall", "top right circle, the East Hall", "lower left circle, the Inner West Hall", "lower right circle, the Inner East Hall" };
+
+    /// <summary>The red X marks on the temple map: one per jar of C-4 placed.</summary>
+    public static string TempleMap(bool[] marked)
+    {
+        var on = MapSpots.Where((_, i) => i < marked.Length && marked[i]).Select(Loc.T).ToList();
+        return on.Count == 0 ? Strings.MapNoMarks : string.Format(Strings.MapMarks, string.Join("; ", on));
+    }
+
     /// <summary>A number keypad's entry so far: 502 -> "entered: 5 0 2".</summary>
     public static string DigitsEntry(int code) =>
         code <= 0 ? Strings.NothingEntered : string.Format(Strings.Entered, string.Join(" ", code.ToString().ToCharArray()));
@@ -97,7 +120,7 @@ internal static class MenuStates
         for (var c = code; c > 0; c /= 10)
         {
             var d = c % 10;
-            colours.Insert(0, d < PadColours.Length ? Loc.T(PadColours[d]) : "?");
+            colours.Insert(0, d >= 1 && d < PadColours.Length ? Loc.T(PadColours[d]) : "?");
         }
         return colours.Count == 0 ? Strings.NothingEntered : string.Format(Strings.Entered, string.Join(", ", colours));
     }
@@ -115,6 +138,20 @@ internal static class MenuStates
     {
         switch (menu)
         {
+            // Packerton's desk drawer and the freezer: four dials, one button per dial and value
+            // ("2-5"), only the current one shown; each shows a Roman numeral I to VI.
+            case "packertonsDesk":
+            case "packertonsFreezer":
+            {
+                var shown = new List<string>();
+                for (var d = 1; d <= 4; d++)
+                {
+                    var v = Enumerable.Range(1, 6).FirstOrDefault(k => visible.ContainsKey($"{d}-{k}"));
+                    shown.Add(v == 0 ? "?" : v.ToString());
+                }
+                return string.Format(Strings.Dials, string.Join(", ", shown));
+            }
+
             case "Stereo":
             case "Stereo 2":
             case "Stereo OS":
